@@ -6,7 +6,8 @@ edition = "2024"
 [dependencies]
 glass-theme = { path = "../theme" }
 audio-core = { path = "../audio-core" }
-gtk4.workspace = true
+# v4_10: DrawingArea implementa GtkAccessible (rol slider + ValueNow).
+gtk4 = { workspace = true, features = ["v4_10"] }
 glib.workspace = true
 async-channel.workspace = true
 tracing.workspace = true

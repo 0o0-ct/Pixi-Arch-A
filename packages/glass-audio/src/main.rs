@@ -29,8 +29,9 @@ pub struct MixerState {
     pub dragging_target: Rc<RefCell<Option<String>>>,
     /// Barra que debe recuperar el foco tras el refresco (accesibilidad).
     pub focus_target: Rc<RefCell<Option<String>>>,
-    /// Casillas de Configuración.
-    pub show_meters: Rc<Cell<bool>>,
+    /// Dispositivos desconectados que el usuario expandió a tarjeta completa.
+    pub expanded: Rc<RefCell<HashMap<String, ()>>>,
+    /// Casilla de Configuración: ocultar perfiles de tarjeta no disponibles.
     pub hide_unavailable: Rc<Cell<bool>>,
 }
 
@@ -49,10 +50,13 @@ fn install_app_css() {
     let provider = CssProvider::new();
     provider.load_from_data(include_str!("ui.css"));
     if let Some(display) = gdk::Display::default() {
+        // Por encima del CSS de usuario (~/.config/gtk-4.0/gtk.css, prioridad
+        // USER=800). Si no, el tema del escritorio pisa píldoras, círculos y
+        // la transparencia de la ventana y el cristal se vuelve opaco.
         gtk4::style_context_add_provider_for_display(
             &display,
             &provider,
-            gtk4::STYLE_PROVIDER_PRIORITY_APPLICATION + 1,
+            gtk4::STYLE_PROVIDER_PRIORITY_USER + 1,
         );
     }
 }
@@ -90,7 +94,7 @@ fn main() {
         dragging: Rc::new(Cell::new(false)),
         dragging_target: Rc::new(RefCell::new(None)),
         focus_target: Rc::new(RefCell::new(None)),
-        show_meters: Rc::new(Cell::new(true)),
+        expanded: Rc::new(RefCell::new(HashMap::new())),
         hide_unavailable: Rc::new(Cell::new(false)),
     };
 
@@ -114,6 +118,7 @@ fn main() {
             .title("Sonido")
             .default_width(560)
             .default_height(720)
+            .decorated(false)
             .resizable(true)
             .build();
         window.add_css_class("audio-window");
