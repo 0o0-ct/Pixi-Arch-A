@@ -46,7 +46,9 @@ run_repo_update() {
   if [ -n "$(git status --porcelain)" ]; then
     local stash_message="local changes before update $(date +%Y%m%d-%H%M%S)"
     echo "${NOTE} Guardando cambios locales antes de actualizar..." | tee -a "$log_file"
-    if ! git stash push --include-untracked -m "$stash_message" 2>&1 | tee -a "$log_file"; then
+    git stash push --include-untracked -m "$stash_message" 2>&1 | tee -a "$log_file"
+    local stash_status=${PIPESTATUS[0]}
+    if [ "$stash_status" -ne 0 ]; then
       echo "${ERROR} No se pudieron guardar los cambios locales. Actualización cancelada." | tee -a "$log_file"
       return 1
     fi
