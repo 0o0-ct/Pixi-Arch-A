@@ -495,6 +495,11 @@ echo "${INFO} Instalando ${SKY_BLUE}pipewire y pipewire-audio...${RESET}" | tee 
 sleep 1
 execute_script "pipewire.sh"
 
+echo "${INFO} Compilando e instalando ${SKY_BLUE}glass-audio...${RESET}" | tee -a "$LOG"
+if ! execute_script "glass-audio.sh"; then
+    echo "${WARN} No se pudo actualizar glass-audio. La instalación continuará; revisa el registro específico de glass-audio." | tee -a "$LOG"
+fi
+
 echo "${INFO} Instalando ${SKY_BLUE}fuentes necesarias...${RESET}" | tee -a "$LOG"
 sleep 1
 execute_script "fonts.sh"

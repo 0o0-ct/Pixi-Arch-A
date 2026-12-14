@@ -39,7 +39,7 @@ hl.window_rule({ match = { class = "nm-connection-editor" }, float = true, cente
 hl.window_rule({ match = { class = "com.pixi.glassbt" }, float = true, size = { 460, 640 }, center = true, border_size = 0, no_shadow = true })
 hl.window_rule({ match = { class = "glass-bt" }, float = true, size = { 460, 640 }, center = true, border_size = 0, no_shadow = true })
 hl.window_rule({ match = { class = "com.pixi.glassnet" }, float = true, size = { 460, 640 }, center = true, border_size = 0, no_shadow = true })
-hl.window_rule({ match = { class = "com.pixi.glassaudio" }, float = true, size = { 560, 720 }, center = true, border_size = 0, rounding = 32 })
+hl.window_rule({ match = { class = "com.pixi.glassaudio" }, float = true, size = { 920, 640 }, center = true, border_size = 0, no_shadow = true, rounding = 36 })
 hl.window_rule({ match = { class = "glass-net" }, float = true, size = { 460, 640 }, center = true, border_size = 0, no_shadow = true })
 
 -- Diálogos y visores
@@ -76,8 +76,7 @@ hl.window_rule({ match = { class = "^(?!com\\.pixi\\.glassbt$)(?!glass-bt$)(?!co
 -- La API Lua expone `no_blur` (no `blur`): false revierte la regla global de
 -- ahorro GPU. Se declara DESPUÉS de esa regla para que gane por orden.
 -- El CSS de la app usa fondos con alpha; el desenfoque lo aplica el compositor.
--- La sombra la pinta Hyprland (no_shadow aquí solo quita la de GTK/CSD).
-hl.window_rule({ match = { class = "com.pixi.glassaudio" }, no_blur = false, rounding = 32, border_size = 0 })
+hl.window_rule({ match = { class = "com.pixi.glassaudio" }, no_blur = false, rounding = 36, border_size = 0, no_shadow = true })
 
 -- ── glass-bt: cristal esmerilado (mismo blur que las barras) ───────────────
 hl.window_rule({ match = { class = "com.pixi.glassbt" }, no_blur = false, border_size = 0, no_shadow = true })

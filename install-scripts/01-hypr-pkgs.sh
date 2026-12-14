@@ -72,7 +72,10 @@ hypr_package=(
 # Paquetes esenciales (necesarios para funcionalidad básica)
 hypr_package_essential=(
   brightnessctl 
+  gtk4
+  libpulse
   power-profiles-daemon
+  rust
   thermald
   pacman-contrib
 )

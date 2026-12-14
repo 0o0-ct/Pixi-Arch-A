@@ -109,6 +109,8 @@ chmod +x install.sh
 
 El instalador te guiará paso a paso: selección de paquetes, configuración de teclado, temas, fondos de pantalla, etc.
 
+También instala las dependencias de compilación y compila `glass-audio` automáticamente en `~/.local/bin/glass-audio`. Si vuelves a ejecutar `install.sh` para actualizar el sistema, recompilará el mezclador con la versión más reciente del proyecto. Si la compilación falla, el instalador principal continúa y conserva cualquier binario anterior; el motivo queda en `Install-Logs/`.
+
 ---
 
 ### Método 2: Actualizar una instalación existente
@@ -129,6 +131,7 @@ git reset --hard origin/main
 ```
 
 > El instalador detecta automáticamente los paquetes ya instalados y solo aplica las nuevas configuraciones estéticas sin tocar la parte funcional.
+> La ejecución de `./install.sh` también recompila e instala `glass-audio`; no hace falta ejecutar un segundo script manualmente.
 
 ---
 

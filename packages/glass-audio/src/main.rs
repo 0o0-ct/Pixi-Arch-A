@@ -3,11 +3,14 @@
 
 use audio_core::{AudioCommand, AudioService, AudioState};
 use async_channel::unbounded;
+use gtk4::gio;
+use gtk4::gio::prelude::*;
 use gtk4::prelude::*;
 use gtk4::{Application, ApplicationWindow, CssProvider, gdk};
 use std::{
     cell::{Cell, RefCell},
     collections::{HashMap, HashSet},
+    path::PathBuf,
     rc::Rc,
 };
 
@@ -61,6 +64,41 @@ fn install_app_css() {
     }
 }
 
+fn watch_wallpaper_palette(provider: &CssProvider) -> Vec<gio::FileMonitor> {
+    let home = std::env::var("HOME").unwrap_or_else(|_| "/tmp".into());
+    let palette_path = PathBuf::from(home).join(".config/waybar/wallust/colors-waybar.css");
+    let Some(palette_dir) = palette_path.parent() else {
+        return Vec::new();
+    };
+    let mut monitors = Vec::new();
+
+    if let Ok(monitor) = gio::File::for_path(palette_dir)
+        .monitor_directory(gio::FileMonitorFlags::NONE, gio::Cancellable::NONE)
+    {
+        let provider = provider.clone();
+        monitor.connect_changed(move |_, file, _, _| {
+            let name = file
+                .basename()
+                .map(|basename| basename.to_string_lossy().into_owned())
+                .unwrap_or_default();
+            if name == "colors-waybar.css" || name.contains("colors") {
+                glass_theme::load_css(&provider);
+            }
+        });
+        monitors.push(monitor);
+    }
+
+    if let Ok(monitor) = gio::File::for_path(&palette_path)
+        .monitor_file(gio::FileMonitorFlags::NONE, gio::Cancellable::NONE)
+    {
+        let provider = provider.clone();
+        monitor.connect_changed(move |_, _, _, _| glass_theme::load_css(&provider));
+        monitors.push(monitor);
+    }
+
+    monitors
+}
+
 fn main() {
     let args: Vec<String> = std::env::args().collect();
     if args.iter().any(|arg| arg == "--dump") {
@@ -70,7 +108,8 @@ fn main() {
 
     let _ = tracing_subscriber::fmt().with_writer(std::io::stderr).try_init();
     gtk4::init().expect("No se pudo inicializar GTK4");
-    glass_theme::init_theme();
+    let theme_provider = glass_theme::init_theme();
+    let _theme_monitors = watch_wallpaper_palette(&theme_provider);
     install_app_css();
 
     let app = Application::builder()
@@ -116,8 +155,8 @@ fn main() {
         let window = ApplicationWindow::builder()
             .application(app)
             .title("Sonido")
-            .default_width(560)
-            .default_height(720)
+            .default_width(920)
+            .default_height(640)
             .decorated(false)
             .resizable(true)
             .build();
@@ -143,5 +182,21 @@ fn run_dump() {
             Err(error) => eprintln!("No se pudo serializar el estado: {error}"),
         },
         Err(error) => eprintln!("No se recibió el estado de audio: {error}"),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn mixer_accent_styles_use_dynamic_wallpaper_roles() {
+        let css = include_str!("ui.css");
+
+        for role in ["primary", "secondary", "tertiary", "error", "outline"] {
+            assert!(css.contains(&format!("@{role},")), "missing Matugen role @{role}");
+        }
+
+        for fixed_color in ["#FFB385", "#FFA6B8", "#9DF0C0", "#96D6FF", "#C7B8FF"] {
+            assert!(!css.contains(fixed_color), "fixed accent remains: {fixed_color}");
+        }
     }
 }

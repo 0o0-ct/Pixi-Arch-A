@@ -15,9 +15,11 @@ const FALLBACK_PALETTE: &str = "\
 @define-color on_primary_container #d9e2ff;
 @define-color secondary #bfc6dc;
 @define-color tertiary #dfbbde;
+@define-color error #ffb4ab;
 @define-color surface #121318;
 @define-color surface_container #1e1f25;
 @define-color on_surface #e2e2e9;
+@define-color outline #8e9099;
 @define-color foreground #e2e2e9;
 @define-color color14 #b0c6ff;
 @define-color color15 #d9e2ff;
@@ -86,4 +88,19 @@ pub fn init_theme() -> CssProvider {
     }
 
     provider
+}
+
+#[cfg(test)]
+mod tests {
+    use super::FALLBACK_PALETTE;
+
+    #[test]
+    fn fallback_palette_defines_roles_used_by_glass_audio() {
+        for role in ["primary", "secondary", "tertiary", "error", "outline"] {
+            assert!(
+                FALLBACK_PALETTE.contains(&format!("@define-color {role} ")),
+                "fallback palette is missing @{role}"
+            );
+        }
+    }
 }

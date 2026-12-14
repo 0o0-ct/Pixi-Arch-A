@@ -1,5 +1,5 @@
-//! Interfaz del mezclador One UI 8.5: barras de relleno sin perilla,
-//! pestañas píldora homogéneas, tarjetas de cristal y filtros. Solo
+//! Interfaz del mezclador One UI 8.5: navegación lateral, barras de relleno,
+//! tarjetas de cristal y filtros. Solo
 //! presentación: la lógica de audio vive en audio-core y no se modifica aquí.
 
 use crate::MixerState;
@@ -61,11 +61,38 @@ impl Tab {
     }
     fn icon(self) -> &'static str {
         match self {
-            Self::Playback => "media-playback-start-symbolic",
+            Self::Playback => "audio-x-generic-symbolic",
             Self::Record => "media-record-symbolic",
             Self::Output => "audio-speakers-symbolic",
             Self::Input => "audio-input-microphone-symbolic",
-            Self::Config => "preferences-system-symbolic",
+            Self::Config => "audio-card-symbolic",
+        }
+    }
+    fn nav_label(self) -> &'static str {
+        match self {
+            Self::Playback => "Reproducción",
+            Self::Record => "Grabación",
+            Self::Output => "Salida",
+            Self::Input => "Entrada",
+            Self::Config => "Configuración",
+        }
+    }
+    fn title(self) -> &'static str {
+        match self {
+            Self::Playback => "Aplicaciones reproduciendo",
+            Self::Record => "Aplicaciones usando el micrófono",
+            Self::Output => "Dispositivos de salida",
+            Self::Input => "Dispositivos de entrada",
+            Self::Config => "Perfiles de sonido",
+        }
+    }
+    fn badge(self) -> &'static str {
+        match self {
+            Self::Playback => "01 // PLAYBACK",
+            Self::Record => "02 // CAPTURE",
+            Self::Output => "03 // OUTPUT",
+            Self::Input => "04 // INPUT",
+            Self::Config => "05 // HARDWARE",
         }
     }
     /// Opciones del selector "Mostrar:". Configuración usa interruptores.
@@ -323,6 +350,8 @@ type Bars = Rc<RefCell<HashMap<String, BarRefs>>>;
 struct UiRefs {
     pages: Rc<RefCell<Vec<(Tab, ScrolledWindow)>>>,
     tabs: Rc<RefCell<Vec<(Tab, Button)>>>,
+    section_badge: Label,
+    section_title: Label,
     stack: Stack,
     filter_bar: gtk4::Box,
     filter_combo: DropDown,
@@ -338,6 +367,14 @@ struct UiRefs {
 fn rebuild(refs: &UiRefs, state: &MixerState) {
     let tab = Tab::from_name(&state.current_tab.borrow());
     let snapshot = state.audio.borrow().clone();
+    refs.section_badge.set_label(tab.badge());
+    refs.section_title.set_label(tab.title());
+    for item in Tab::ALL {
+        refs.section_badge
+            .remove_css_class(&format!("accent-{}", item.name()));
+    }
+    refs.section_badge
+        .add_css_class(&format!("accent-{}", tab.name()));
 
     if state.dragging.get() {
         for bar in refs.bars.borrow().values() {
@@ -445,35 +482,70 @@ pub fn build_mixer(
     state: MixerState,
     window: gtk4::ApplicationWindow,
 ) -> (gtk4::Box, impl Fn() + 'static) {
-    // Panel ÚNICO de cristal: sin contenedor anidado ni banda exterior.
-    let panel = gtk4::Box::new(Orientation::Vertical, 0);
+    // Panel de cristal con navegación vertical a la izquierda.
+    let panel = gtk4::Box::new(Orientation::Horizontal, 16);
     panel.add_css_class("audio-panel");
     panel.set_hexpand(true);
     panel.set_vexpand(true);
 
-    // Cabecera: "Sonido" 32/400 a la izquierda + subtítulo del servidor.
+    let sidebar = gtk4::Box::new(Orientation::Vertical, 12);
+    sidebar.add_css_class("audio-sidebar");
+    sidebar.set_size_request(188, -1);
+    sidebar.set_vexpand(true);
+
+    let brand = gtk4::Box::new(Orientation::Horizontal, 10);
+    brand.add_css_class("sidebar-brand");
+    let brand_mark = gtk4::CenterBox::new();
+    brand_mark.set_size_request(40, 40);
+    brand_mark.add_css_class("brand-mark");
+    let brand_mark_icon = icon("audio-speakers-symbolic", "brand-mark-icon");
+    brand_mark_icon.set_pixel_size(24);
+    brand_mark_icon.set_tooltip_text(Some("Mezclador de sonido"));
+    brand_mark.set_center_widget(Some(&brand_mark_icon));
+    let identity = gtk4::Box::new(Orientation::Vertical, 2);
+    identity.set_hexpand(true);
+    identity.append(&label("Sonido", "brand-title"));
+    let server = state.audio.borrow().server_name.clone();
+    identity.append(&label(
+        if server.is_empty() { "PipeWire" } else { &server },
+        "brand-subtitle",
+    ));
+    brand.append(&brand_mark);
+    brand.append(&identity);
+    let brand_audio_icon = icon("audio-volume-high-symbolic", "brand-chip");
+    brand_audio_icon.set_pixel_size(18);
+    brand_audio_icon.set_tooltip_text(Some("Audio"));
+    brand.append(&brand_audio_icon);
+    sidebar.append(&brand);
+
+    let nav_box = gtk4::Box::new(Orientation::Vertical, 6);
+    nav_box.add_css_class("sidebar-nav");
+    nav_box.set_vexpand(true);
+    sidebar.append(&nav_box);
+    sidebar.append(&label("PIPEWIRE · AUDIO", "sidebar-footer"));
+
+    let content = gtk4::Box::new(Orientation::Vertical, 0);
+    content.add_css_class("audio-content");
+    content.set_hexpand(true);
+    content.set_vexpand(true);
+
     let header = gtk4::Box::new(Orientation::Horizontal, 12);
     header.add_css_class("audio-header");
-    let heading = gtk4::Box::new(Orientation::Vertical, 2);
+    let heading = gtk4::Box::new(Orientation::Vertical, 4);
     heading.set_hexpand(true);
     heading.set_valign(Align::Center);
-    heading.append(&label("Sonido", "audio-title"));
-    let server = state.audio.borrow().server_name.clone();
-    heading.append(&label(
-        if server.is_empty() { "PipeWire" } else { &server },
-        "audio-subtitle",
-    ));
+    let section_badge = label(Tab::default().badge(), "section-badge");
+    section_badge.add_css_class("accent-playback");
+    let section_title = label(Tab::default().title(), "section-title");
+    heading.append(&section_badge);
+    heading.append(&section_title);
     header.append(&heading);
     let close = icon_button("window-close-symbolic", "close-button", "Cerrar");
     let close_window = window.clone();
     close.connect_clicked(move |_| close_window.close());
     header.append(&close);
-    panel.append(&header);
+    content.append(&header);
 
-    // Barra de pestañas: 5 segmentos homogéneos, solo icono centrado.
-    let tab_bar = gtk4::Box::new(Orientation::Horizontal, 0);
-    tab_bar.add_css_class("tab-bar");
-    tab_bar.set_homogeneous(true);
     let stack = Stack::new();
     stack.add_css_class("audio-stack");
     stack.set_hexpand(true);
@@ -502,6 +574,8 @@ pub fn build_mixer(
     let refs = UiRefs {
         pages: pages.clone(),
         tabs: tabs.clone(),
+        section_badge: section_badge.clone(),
+        section_title: section_title.clone(),
         stack: stack.clone(),
         filter_bar: filter_bar.clone(),
         filter_combo: filter_combo.clone(),
@@ -520,14 +594,25 @@ pub fn build_mixer(
         stack.add_named(&page, Some(tab.name()));
         pages.borrow_mut().push((tab, page));
 
-        let tab_image = icon(tab.icon(), "tab-icon");
+        let icon_badge = gtk4::CenterBox::new();
+        icon_badge.set_size_request(36, 36);
+        icon_badge.add_css_class("nav-icon-badge");
+        icon_badge.add_css_class(&format!("nav-icon-badge-{}", tab.name()));
+        let tab_image = icon(tab.icon(), "nav-icon");
         tab_image.set_pixel_size(22);
         tab_image.set_halign(Align::Center);
         tab_image.set_valign(Align::Center);
+        icon_badge.set_center_widget(Some(&tab_image));
+        let row = gtk4::Box::new(Orientation::Horizontal, 12);
+        row.set_valign(Align::Center);
+        row.append(&icon_badge);
+        row.append(&label(tab.nav_label(), "nav-label"));
         let tab_button = Button::new();
-        tab_button.set_child(Some(&tab_image));
-        tab_button.add_css_class("tab-button");
+        tab_button.set_child(Some(&row));
+        tab_button.add_css_class("nav-item");
+        tab_button.add_css_class(&format!("nav-{}", tab.name()));
         tab_button.set_hexpand(true);
+        tab_button.set_halign(Align::Fill);
         tab_button.set_tooltip_text(Some(tab.label()));
 
         let refs_c = refs.clone();
@@ -538,7 +623,7 @@ pub fn build_mixer(
             rebuild(&refs_c, &state_c);
         });
         tabs.borrow_mut().push((tab, tab_button.clone()));
-        tab_bar.append(&tab_button);
+        nav_box.append(&tab_button);
     }
 
     {
@@ -569,9 +654,10 @@ pub fn build_mixer(
     stack.set_visible_child_name(initial.name());
     rebuild(&refs, &state);
 
-    panel.append(&tab_bar);
-    panel.append(&stack);
-    panel.append(&filter_bar);
+    content.append(&stack);
+    content.append(&filter_bar);
+    panel.append(&sidebar);
+    panel.append(&content);
 
     let refresh_refs = refs.clone();
     let refresh_state = state.clone();
@@ -582,8 +668,6 @@ pub fn build_mixer(
 fn build_page(tab: Tab, state: &MixerState, audio: &AudioState, refs: &UiRefs) -> gtk4::Box {
     let content = gtk4::Box::new(Orientation::Vertical, 12);
     content.add_css_class("audio-list");
-    // El título de sección lee el nombre de la pestaña activa.
-    content.append(&label(tab.label(), "audio-section"));
     let filter = state.filter_index(tab.name());
     let bars = &refs.bars;
 
@@ -905,15 +989,15 @@ fn fill_bar(
         mute_button = Some(button);
     }
 
-    let overlay = Overlay::new();
-    overlay.set_child(Some(&area));
-    if let Some(button) = &mute_button {
-        overlay.add_overlay(button);
-        overlay.set_measure_overlay(button, false);
-    }
     if compact {
         row.append(&area);
     } else {
+        let overlay = Overlay::new();
+        overlay.set_child(Some(&area));
+        if let Some(button) = &mute_button {
+            overlay.add_overlay(button);
+            overlay.set_measure_overlay(button, false);
+        }
         row.append(&overlay);
     }
 

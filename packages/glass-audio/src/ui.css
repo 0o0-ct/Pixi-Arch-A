@@ -1,374 +1,249 @@
-/* ══════════════════════════════════════════════════════════════════════════
-   glass-audio — One UI 8.5 · cristal translúcido · barras de relleno
-
-   SISTEMA DE DISEÑO (tokens; respetar al editar):
-   · Espaciado base 4px → usar 8 / 12 / 16 / 20 / 24.
-   · Radios: panel 32px · tarjetas 28px · barras/chips/botones/desplegables 999px.
-   · Tipografía (fuente del sistema): título de ventana 32/400 ·
-     título de sección 13/600 α0.70 · título de ítem 16/600 ·
-     subtítulo 12/400 α0.70 · valor de volumen 16/600 ·
-     texto de 11–13px con alpha ≥ 0.70. Cifras con "tnum".
-   · Capas de cristal: ventana transparente → blur de Hyprland (rules.lua) →
-     panel α(@surface, 0.60) + borde 1px α(@color15, 0.18) + brillo superior
-     inset → tarjetas α(@on_surface, 0.07) + borde α(@color15, 0.14) →
-     controles α(@on_surface, 0.10). Sin sombras CSS fuera del panel
-     (la sombra, el redondeo y el blur de la ventana van en rules.lua).
-   · Colores: SOLO variables del tema + alpha() (excepciones: #4ade80 para
-     "predeterminado" y negro en sombras). Sin gradientes multicolor.
-   · Estados en todo control: hover, pressed, foco (anillo @primary),
-     deshabilitado. Transiciones 120–200ms.
-   ══════════════════════════════════════════════════════════════════════════ */
-
-/* ── Ventana y panel ÚNICO de cristal (sin anidación ni banda exterior) ── */
-.audio-window,
-.audio-window.background {
-  background: transparent;
-  color: @on_surface;
-}
+/* glass-audio — estructura nativa GTK 4; acentos Google Labs por pestaña. */
+.audio-window { color: @on_surface; }
 .audio-panel {
+  padding: 20px;
   background-color: alpha(@surface, 0.60);
   border: 1px solid alpha(@color15, 0.18);
   border-radius: 32px;
-  padding: 24px;
   box-shadow: inset 0 1px alpha(@color15, 0.20);
 }
 
-/* ── Cabecera: título 32/400 a la izquierda + cerrar círculo 44 ────────── */
-.audio-header { padding: 0 4px 16px; }
-.audio-title {
-  font-size: 32px;
-  font-weight: 400;
-  letter-spacing: -0.5px;
-  color: @on_surface;
+/* Navegación vertical izquierda */
+.audio-sidebar {
+  padding: 12px;
+  background-color: alpha(@on_surface, 0.06);
+  border: 1px solid alpha(@color15, 0.12);
+  border-radius: 24px;
 }
-.audio-subtitle { font-size: 12px; font-weight: 400; color: alpha(@on_surface, 0.70); }
-button.close-button {
-  min-width: 44px;
-  min-height: 44px;
-  padding: 0;
-  border-radius: 999px;
-  background: alpha(@on_surface, 0.10);
-  border: 1px solid alpha(@outline_variant, 0.25);
-  color: @on_surface;
-  box-shadow: none;
-  transition: background-color 160ms ease, border-color 160ms ease;
+.sidebar-brand {
+  padding: 4px 2px 14px;
+  border-bottom: 1px solid alpha(@outline_variant, 0.18);
 }
-button.close-button:hover { background: alpha(@on_surface, 0.18); }
-button.close-button:active { background: alpha(@primary, 0.28); }
-.button-icon { -gtk-icon-style: symbolic; min-width: 20px; min-height: 20px; }
+.brand-mark {
+  min-width: 40px;
+  min-height: 40px;
+  border-radius: 12px;
+  background-color: alpha(@primary, 0.16);
+  border: 1px solid alpha(@primary, 0.30);
+}
+.brand-mark-icon { color: @primary; }
+.brand-title { color: @on_surface; font-size: 14px; font-weight: 600; }
+.brand-subtitle { color: alpha(@on_surface, 0.55); font-size: 10px; }
+.brand-chip {
+  min-width: 30px;
+  min-height: 30px;
+  padding: 5px;
+  border: 1px solid alpha(@primary, 0.24);
+  border-radius: 10px;
+  background-color: alpha(@primary, 0.10);
+  color: @primary;
+}
+.sidebar-footer {
+  padding: 10px 4px 2px;
+  color: alpha(@on_surface, 0.38);
+  font-size: 9px;
+  font-weight: 600;
+}
 
-/* ── Barra de pestañas: píldora homogénea de 56px, icono 22 centrado ───── */
-.tab-bar {
-  margin: 0 0 16px;
-  padding: 6px;
-  min-height: 56px;
-  border-radius: 999px;
-  background: alpha(@on_surface, 0.10);
-  border: 1px solid alpha(@outline_variant, 0.20);
-}
-button.tab-button {
-  min-height: 44px;
-  padding: 0;
-  border: 1px solid transparent;
-  border-radius: 999px;
-  background: transparent;
+button.nav-item {
+  min-height: 46px;
+  padding: 0 12px;
+  background-color: transparent;
   background-image: none;
-  color: alpha(@on_surface, 0.55);
+  border: 1px solid transparent;
+  border-radius: 15px;
+  color: alpha(@on_surface, 0.65);
   box-shadow: none;
   transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
 }
-button.tab-button:hover {
-  background: alpha(@on_surface, 0.08);
-  color: alpha(@on_surface, 0.85);
+button.nav-item:hover { background-color: alpha(@on_surface, 0.08); color: @on_surface; }
+button.nav-item:focus { box-shadow: 0 0 0 2px alpha(@primary, 0.60); }
+.nav-icon { color: alpha(@on_surface, 0.65); }
+.nav-label { font-size: 13px; font-weight: 500; }
+.nav-icon-badge {
+  min-width: 36px;
+  min-height: 36px;
+  border: 1px solid alpha(@outline_variant, 0.16);
+  border-radius: 12px;
+  background-color: alpha(@on_surface, 0.06);
 }
-button.tab-button.active {
-  background: alpha(@primary, 0.30);
-  border-color: alpha(@primary, 0.35);
-  color: @on_surface;
-}
-.tab-icon {
-  -gtk-icon-style: symbolic;
-  min-width: 22px;
-  min-height: 22px;
-}
+.nav-icon-badge-playback { background-color: alpha(@primary, 0.12); }
+.nav-icon-badge-record { background-color: alpha(@error, 0.12); }
+.nav-icon-badge-output { background-color: alpha(@secondary, 0.12); }
+.nav-icon-badge-input { background-color: alpha(@tertiary, 0.12); }
+.nav-icon-badge-config { background-color: alpha(@outline, 0.12); }
 
-/* ── Contenido: pestañas con crossfade y scroll con aire ───────────────── */
-.audio-stack { background: transparent; }
-.audio-scroll,
-.audio-scroll > viewport { background: transparent; border: none; }
-/* 12px de aire arriba y abajo: ninguna tarjeta se corta contra las pestañas
-   ni contra la barra "Mostrar:". */
-.audio-list { padding: 12px 2px; }
-.audio-section {
-  font-size: 13px;
+button.nav-playback.active { background-color: alpha(@primary, 0.18); border-color: alpha(@primary, 0.28); color: @primary; }
+button.nav-record.active { background-color: alpha(@error, 0.18); border-color: alpha(@error, 0.28); color: @error; }
+button.nav-output.active { background-color: alpha(@secondary, 0.18); border-color: alpha(@secondary, 0.28); color: @secondary; }
+button.nav-input.active { background-color: alpha(@tertiary, 0.18); border-color: alpha(@tertiary, 0.28); color: @tertiary; }
+button.nav-config.active { background-color: alpha(@outline, 0.18); border-color: alpha(@outline, 0.28); color: @outline; }
+button.nav-playback.active .nav-icon-badge-playback { background-color: alpha(@primary, 0.24); border-color: alpha(@primary, 0.34); }
+button.nav-record.active .nav-icon-badge-record { background-color: alpha(@error, 0.24); border-color: alpha(@error, 0.34); }
+button.nav-output.active .nav-icon-badge-output { background-color: alpha(@secondary, 0.24); border-color: alpha(@secondary, 0.34); }
+button.nav-input.active .nav-icon-badge-input { background-color: alpha(@tertiary, 0.24); border-color: alpha(@tertiary, 0.34); }
+button.nav-config.active .nav-icon-badge-config { background-color: alpha(@outline, 0.24); border-color: alpha(@outline, 0.34); }
+button.nav-playback.active .nav-icon { color: @primary; }
+button.nav-record.active .nav-icon { color: @error; }
+button.nav-output.active .nav-icon { color: @secondary; }
+button.nav-input.active .nav-icon { color: @tertiary; }
+button.nav-config.active .nav-icon { color: @outline; }
+
+/* Cabecera contextual y contenido */
+.audio-content { background-color: transparent; }
+.audio-header {
+  padding: 2px 2px 16px;
+  border-bottom: 1px solid alpha(@outline_variant, 0.18);
+}
+.section-badge {
+  padding: 3px 8px;
+  border-radius: 999px;
+  background-color: alpha(@primary, 0.12);
+  color: @primary;
+  font-size: 10px;
   font-weight: 600;
-  color: alpha(@on_surface, 0.70);
-  margin: 0 2px 2px;
 }
+.accent-playback { color: @primary; }
+.accent-record { color: @error; }
+.accent-output { color: @secondary; }
+.accent-input { color: @tertiary; }
+.accent-config { color: @outline; }
+.section-title { color: @on_surface; font-size: 22px; font-weight: 700; }
+button.close-button {
+  min-width: 40px;
+  min-height: 40px;
+  padding: 0;
+  border-radius: 999px;
+  background-color: alpha(@on_surface, 0.08);
+  border: 1px solid alpha(@outline_variant, 0.20);
+  color: @on_surface;
+  box-shadow: none;
+}
+button.close-button:hover { background-color: alpha(@on_surface, 0.16); }
+button.close-button:active { background-color: alpha(@primary, 0.24); }
+.audio-stack,
+.audio-scroll,
+.audio-scroll > viewport { background-color: transparent; border: none; }
+.audio-list { padding: 16px 2px; }
 
-/* ── Tarjetas flotantes de cristal (radio 28, sin sombra CSS) ──────────── */
+/* Tarjetas del mezclador */
 .stream-item,
 .device-item {
-  padding: 20px;
-  border-radius: 28px;
+  padding: 18px;
+  border-radius: 24px;
   background-color: alpha(@on_surface, 0.07);
-  background-image: none;
   border: 1px solid alpha(@color15, 0.14);
-  transition: background-color 160ms ease, border-color 160ms ease;
 }
-.stream-item:hover,
-.device-item:hover {
-  background-color: alpha(@on_surface, 0.09);
-  border-color: alpha(@color15, 0.20);
-}
-
-/* Cabecera de tarjeta: círculo tonal 48 + título/subtítulo + acción */
-.item-head { }
 .head-badge {
   min-width: 48px;
   min-height: 48px;
-  border-radius: 999px;
-  background: alpha(@primary, 0.22);
-  border: 1px solid alpha(@primary, 0.28);
+  border-radius: 16px;
+  background-color: alpha(@primary, 0.16);
   color: @primary;
 }
-.head-badge image {
-  min-width: 22px;
-  min-height: 22px;
-  -gtk-icon-style: symbolic;
-}
-.item-title { font-size: 16px; font-weight: 600; color: @on_surface; }
-.item-sub { font-size: 12px; font-weight: 400; color: alpha(@on_surface, 0.70); }
-
-/* Chip píldora único: "Fijar" (candado) / "Predeterminado" (check verde) */
-button.default-chip {
+.head-badge-image { color: @primary; }
+.item-title { color: @on_surface; font-size: 15px; font-weight: 600; }
+.item-sub { color: alpha(@on_surface, 0.68); font-size: 12px; }
+button.default-chip,
+button.pill-button {
   min-height: 36px;
-  padding: 0 14px;
+  padding: 0 12px;
   border-radius: 999px;
-  background: alpha(@on_surface, 0.10);
-  border: 1px solid alpha(@outline_variant, 0.25);
+  background-color: alpha(@on_surface, 0.08);
+  border: 1px solid alpha(@outline_variant, 0.22);
   color: alpha(@on_surface, 0.85);
   font-size: 12px;
   box-shadow: none;
-  transition: background-color 160ms ease, border-color 160ms ease;
 }
-button.default-chip:hover {
-  background: alpha(@on_surface, 0.16);
-  border-color: alpha(@primary, 0.40);
-}
-button.default-chip.is-default {
-  background: alpha(#4ade80, 0.16);
-  border-color: alpha(#4ade80, 0.40);
-  color: #4ade80;
-}
-.chip-icon { -gtk-icon-style: symbolic; min-width: 14px; min-height: 14px; }
+button.default-chip:hover,
+button.pill-button:hover { background-color: alpha(@on_surface, 0.14); }
+button.default-chip.is-default { background-color: alpha(@tertiary, 0.16); border-color: alpha(@tertiary, 0.40); color: @tertiary; }
 
-/* ── Componente estrella: barra de relleno (sin perilla) ──────────────────
-   El track, el borde y el anillo de foco son CSS; el relleno, la marca del
-   100% y la opacidad de mute los dibuja cairo (ui.rs). */
+/* Sliders de volumen estilo píldora */
 .fill-area {
   border-radius: 999px;
-  background: alpha(@on_surface, 0.10);
+  background-color: alpha(@on_surface, 0.10);
   border: 1px solid alpha(@outline_variant, 0.25);
-  transition: background-color 160ms ease;
 }
-.fill-area:hover { background: alpha(@on_surface, 0.13); }
-.bar-value {
-  font-size: 16px;
-  font-weight: 600;
-  color: @on_surface;
-  font-feature-settings: "tnum";
-}
-.bar-db {
-  font-size: 11px;
-  color: alpha(@on_surface, 0.70);
-  font-feature-settings: "tnum";
-}
-/* Círculo claro de icono DENTRO de la barra: clic = mute */
+.fill-area:hover { background-color: alpha(@on_surface, 0.13); }
+.bar-value { color: @on_surface; font-size: 16px; font-weight: 600; font-feature-settings: "tnum"; }
+.bar-db { color: alpha(@on_surface, 0.68); font-size: 11px; font-feature-settings: "tnum"; }
 button.bar-icon {
   min-width: 40px;
   min-height: 40px;
   padding: 0;
   border-radius: 999px;
-  background: alpha(@on_surface, 0.92);
+  background-color: alpha(@on_surface, 0.92);
   border: none;
   color: @surface;
-  box-shadow: 0 1px 3px alpha(#000000, 0.25);
-  transition: background-color 140ms ease;
-}
-button.bar-icon:hover { background: @on_surface; }
-button.bar-icon:active { background: alpha(@on_surface, 0.78); }
-.bar-icon-image { -gtk-icon-style: symbolic; min-width: 20px; min-height: 20px; }
-
-/* Variante compacta (canales): barra de 40px */
-.channel-name { min-width: 92px; font-size: 12px; color: alpha(@on_surface, 0.70); }
-.channel-value {
-  min-width: 44px;
-  font-size: 12px;
-  font-weight: 600;
-  color: @on_surface;
-  font-feature-settings: "tnum";
-}
-
-/* ── Controles píldora: 40px ───────────────────────────────────────────── */
-button.pill-button {
-  min-height: 40px;
-  padding: 0 16px;
-  border-radius: 999px;
-  background: alpha(@on_surface, 0.10);
-  border: 1px solid alpha(@outline_variant, 0.25);
-  color: alpha(@on_surface, 0.85);
-  font-size: 13px;
   box-shadow: none;
-  transition: background-color 160ms ease, border-color 160ms ease;
 }
-button.pill-button:hover {
-  background: alpha(@on_surface, 0.16);
-  color: @on_surface;
-}
-button.pill-button:active { background: alpha(@primary, 0.25); }
-.pill-icon { -gtk-icon-style: symbolic; min-width: 16px; min-height: 16px; }
+button.bar-icon:hover { background-color: @on_surface; }
+.channel-name { min-width: 92px; color: alpha(@on_surface, 0.68); font-size: 12px; }
+.channel-value { min-width: 44px; color: @on_surface; font-size: 12px; font-weight: 600; font-feature-settings: "tnum"; }
 
-dropdown.pill-combo { min-height: 40px; }
+/* Selectores, popovers y controles */
+dropdown.pill-combo { min-height: 38px; }
 dropdown.pill-combo button {
-  min-height: 40px;
-  padding: 0 14px 0 16px;
+  min-height: 38px;
+  padding: 0 12px;
   border-radius: 999px;
-  background: alpha(@on_surface, 0.10);
-  border: 1px solid alpha(@outline_variant, 0.25);
+  background-color: alpha(@on_surface, 0.08);
+  border: 1px solid alpha(@outline_variant, 0.22);
   color: alpha(@on_surface, 0.85);
-  font-size: 13px;
   box-shadow: none;
-  transition: background-color 160ms ease, border-color 160ms ease;
 }
-dropdown.pill-combo button:hover {
-  background: alpha(@on_surface, 0.16);
-  color: @on_surface;
-}
-
-/* Popover de cristal (los desplegables heredan el blur de la ventana) */
 popover > contents {
-  background-color: alpha(@surface, 0.92);
+  background-color: alpha(@surface, 0.94);
   border: 1px solid alpha(@outline_variant, 0.25);
-  border-radius: 20px;
+  border-radius: 18px;
   padding: 6px;
-  box-shadow: 0 14px 36px alpha(#000000, 0.32);
 }
-popover > contents > * { border-radius: 12px; }
-popover listview {
-  background: transparent;
-  padding: 4px;
-}
-popover listview > row {
-  padding: 8px 12px;
-  border-radius: 12px;
-  color: @on_surface;
-  font-size: 13px;
-}
+popover listview { background-color: transparent; }
+popover listview > row { padding: 8px 10px; border-radius: 10px; color: @on_surface; }
 popover listview > row:hover,
-popover listview > row:selected { background: alpha(@primary, 0.22); }
-
-/* ── Interruptor estilo One UI (pista píldora, pomo claro) ─────────────── */
-.setting-row { min-height: 44px; }
-.setting-label { font-size: 13px; color: alpha(@on_surface, 0.85); }
+popover listview > row:selected { background-color: alpha(@primary, 0.20); }
+.setting-row { min-height: 42px; }
+.setting-label { color: alpha(@on_surface, 0.85); font-size: 13px; }
 switch.oneui-switch {
   min-width: 46px;
   min-height: 26px;
-  padding: 2px;
   border-radius: 999px;
-  background: alpha(@on_surface, 0.16);
+  background-color: alpha(@on_surface, 0.16);
   border: 1px solid alpha(@outline_variant, 0.25);
-  box-shadow: none;
-  transition: background-color 180ms ease, border-color 180ms ease;
 }
-switch.oneui-switch:checked { background: @primary; border-color: @primary; }
-switch.oneui-switch slider {
-  min-width: 22px;
-  min-height: 22px;
-  border-radius: 999px;
-  background: @on_surface;
-  box-shadow: 0 1px 3px alpha(#000000, 0.25);
-}
+switch.oneui-switch:checked { background-color: @primary; border-color: @primary; }
+switch.oneui-switch slider { min-width: 22px; min-height: 22px; border-radius: 999px; background-color: @on_surface; }
 
-/* ── Fila compacta de dispositivos desconectados (56px, atenuada) ──────── */
+/* Dispositivos desconectados, filtro y estados vacíos */
 button.compact-device {
   min-height: 56px;
-  padding: 8px 20px;
-  border-radius: 28px;
-  background: alpha(@on_surface, 0.04);
+  padding: 8px 16px;
+  border-radius: 20px;
+  background-color: alpha(@on_surface, 0.04);
   border: 1px solid alpha(@color15, 0.10);
   color: @on_surface;
-  opacity: 0.6;
-  box-shadow: none;
-  transition: opacity 160ms ease, background-color 160ms ease;
+  opacity: 0.65;
 }
-button.compact-device:hover { opacity: 0.85; }
-.compact-title { font-size: 14px; font-weight: 600; color: @on_surface; }
-.compact-chip {
-  min-height: 28px;
-  padding: 2px 10px;
-  border-radius: 999px;
-  background: alpha(@on_surface, 0.08);
-  border: 1px solid alpha(@outline_variant, 0.20);
-  font-size: 11px;
-  color: alpha(@on_surface, 0.70);
-}
-.compact-badge {
-  min-width: 40px;
-  min-height: 40px;
-  border-radius: 999px;
-  background: alpha(@on_surface, 0.10);
-  color: alpha(@on_surface, 0.60);
-}
-.compact-badge image {
-  min-width: 18px;
-  min-height: 18px;
-  -gtk-icon-style: symbolic;
-}
+button.compact-device:hover { opacity: 0.9; }
+.compact-title { color: @on_surface; font-size: 13px; font-weight: 600; }
+.compact-chip { padding: 3px 8px; border-radius: 999px; background-color: alpha(@on_surface, 0.08); color: alpha(@on_surface, 0.68); font-size: 11px; }
+.compact-badge { min-width: 40px; min-height: 40px; border-radius: 999px; background-color: alpha(@on_surface, 0.10); color: alpha(@on_surface, 0.60); }
+.filter-bar { margin-top: 12px; padding: 12px 2px 0; border-top: 1px solid alpha(@outline_variant, 0.18); }
+.filter-label { color: alpha(@on_surface, 0.70); font-size: 12px; font-weight: 600; }
+dropdown.filter-combo { min-width: 200px; }
+.config-checks { padding: 18px; border-radius: 24px; background-color: alpha(@on_surface, 0.07); border: 1px solid alpha(@color15, 0.14); }
+.empty-state { min-height: 150px; padding: 24px; border-radius: 24px; background-color: alpha(@on_surface, 0.05); border: 1px dashed alpha(@outline_variant, 0.30); }
+.empty-icon { min-width: 48px; min-height: 48px; color: alpha(@on_surface, 0.35); }
+.empty-text { color: alpha(@on_surface, 0.75); font-size: 13px; }
+.muted-text { color: alpha(@on_surface, 0.68); font-size: 12px; }
 
-/* ── Pie fijo "Mostrar:" separado por línea fina ───────────────────────── */
-.filter-bar {
-  margin-top: 16px;
-  padding: 14px 2px 0;
-  border-top: 1px solid alpha(@outline_variant, 0.18);
-}
-.filter-label { font-size: 13px; font-weight: 600; color: alpha(@on_surface, 0.70); }
-dropdown.filter-combo { min-width: 220px; }
-
-/* ── Tarjeta de Configuración ──────────────────────────────────────────── */
-.config-checks {
-  padding: 20px;
-  border-radius: 28px;
-  background: alpha(@on_surface, 0.07);
-  border: 1px solid alpha(@color15, 0.14);
-}
-
-/* ── Estados vacíos: tarjeta glass con icono grande tenue ──────────────── */
-.empty-state {
-  min-height: 150px;
-  padding: 24px;
-  border-radius: 28px;
-  background: alpha(@on_surface, 0.05);
-  border: 1px dashed alpha(@outline_variant, 0.30);
-}
-.empty-icon {
-  -gtk-icon-style: symbolic;
-  min-width: 56px;
-  min-height: 56px;
-  color: alpha(@on_surface, 0.35);
-}
-.empty-text { font-size: 13px; color: alpha(@on_surface, 0.70); }
-.muted-text { font-size: 12px; color: alpha(@on_surface, 0.70); }
-
-/* ── Foco visible: anillo @primary en todo control ─────────────────────── */
+/* Foco accesible */
 .fill-area:focus,
 button.close-button:focus,
-button.tab-button:focus,
+button.nav-item:focus,
 button.bar-icon:focus,
 button.default-chip:focus,
 button.pill-button:focus,
 button.compact-device:focus,
-dropdown.pill-combo button:focus,
-switch.oneui-switch:focus {
-  box-shadow: 0 0 0 2px alpha(@primary, 0.65);
-}
+dropdown.pill-combo button:focus { box-shadow: 0 0 0 2px alpha(@primary, 0.65); }
