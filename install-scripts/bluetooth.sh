@@ -43,10 +43,17 @@ if [ -f "$PARENT_DIR/files/glass-bt" ]; then
 elif [ -d "$PARENT_DIR/packages/glass-bt" ] && command -v cargo >/dev/null 2>&1; then
   printf "${NOTE} Compilando gestor nativo ${SKY_BLUE}glass-bt${RESET} desde el código fuente...\n"
   cargo build --release --manifest-path "$PARENT_DIR/packages/glass-bt/Cargo.toml" 2>&1 | tee -a "$LOG"
-  if [ -f "$PARENT_DIR/packages/glass-bt/target/release/glass-bt" ]; then
-    sudo install -m 755 "$PARENT_DIR/packages/glass-bt/target/release/glass-bt" /usr/local/bin/glass-bt 2>&1 | tee -a "$LOG"
+  GLASS_BT_BIN=""
+  for candidate in "$PARENT_DIR/packages/target/release/glass-bt" "$PARENT_DIR/packages/glass-bt/target/release/glass-bt"; do
+    if [ -f "$candidate" ]; then
+      GLASS_BT_BIN="$candidate"
+      break
+    fi
+  done
+  if [ -n "$GLASS_BT_BIN" ]; then
+    sudo install -m 755 "$GLASS_BT_BIN" /usr/local/bin/glass-bt 2>&1 | tee -a "$LOG"
     mkdir -p "$HOME/.local/bin"
-    install -m 755 "$PARENT_DIR/packages/glass-bt/target/release/glass-bt" "$HOME/.local/bin/glass-bt" 2>&1 | tee -a "$LOG"
+    install -m 755 "$GLASS_BT_BIN" "$HOME/.local/bin/glass-bt" 2>&1 | tee -a "$LOG"
   fi
 fi
 
@@ -109,20 +116,11 @@ update-desktop-database "$HOME/.local/share/applications" 2>/dev/null || true
 
 printf "\n%.0s" {1..2}
 
-# ── Autostart de daemons glass (abren al instante con SIGUSR1) ──
+# ── Autostart de daemons glass ──
 mkdir -p "$HOME/.config/autostart"
-cat << 'DESK' > "$HOME/.config/autostart/glass-bt.desktop"
-[Desktop Entry]
-Type=Application
-Name=Glass Bluetooth Daemon
-Comment=Precarga glass-bt oculto para apertura instantánea
-Exec=glass-bt --hidden
-Terminal=false
-Type=Application
-X-GNOME-Autostart-enabled=true
-Categories=Settings;HardwareSettings;
-Keywords=bluetooth;glass;daemon;
-DESK
+# glass-bt se abre solo manualmente (keybind/lanzador), nunca al iniciar sesión.
+# Limpia autoarranques antiguos de instalaciones previas.
+rm -f "$HOME/.config/autostart/glass-bt.desktop"
 cat << 'DESK' > "$HOME/.config/autostart/glass-net.desktop"
 [Desktop Entry]
 Type=Application

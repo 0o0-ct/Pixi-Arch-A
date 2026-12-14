@@ -59,7 +59,40 @@ read -r -p "Update now? [y/N] " reply
 case "${reply:-}" in
   y|Y|yes|YES)
     log "Pulling latest changes from ${upstream}..."
-    git reset --hard "${upstream}"
+
+    stash_created=0
+    if [[ -n "$(git status --porcelain)" ]]; then
+      stash_message="local changes before update $(date +%Y%m%d-%H%M%S)"
+      if ! git stash push --include-untracked -m "$stash_message"; then
+        err "Could not save local changes. Update cancelled."
+        exit 1
+      fi
+      stash_created=1
+      ok "Local changes saved in git stash."
+    fi
+
+    if [[ "$ahead_count" -gt 0 ]]; then
+      backup_branch="backup/pre-update-$(date +%Y%m%d-%H%M%S)"
+      if git branch "$backup_branch" HEAD >/dev/null 2>&1; then
+        warn "Local commits preserved on branch: ${BOLD}${backup_branch}${RESET}"
+      fi
+    fi
+
+    if ! git reset --hard "${upstream}"; then
+      err "Update failed. Restoring local changes..."
+      if [[ "$stash_created" -eq 1 ]]; then
+        git stash pop || true
+      fi
+      exit 1
+    fi
+
+    if [[ "$stash_created" -eq 1 ]]; then
+      if ! git stash pop; then
+        err "Conflicts while restoring local changes; they remain in 'git stash list'."
+        exit 1
+      fi
+      ok "Local changes restored."
+    fi
 
     ok "Update complete."
     printf "%b\n" "${DIM}Next: run ./copy.sh to upgrade the Hyprland dotfiles.${RESET}"

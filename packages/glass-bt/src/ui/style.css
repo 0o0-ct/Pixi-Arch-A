@@ -38,7 +38,7 @@ window.background {
 
 /* Panel flotante de vidrio (Frosted Glass coloreado por el wallpaper) */
 .glass-panel {
-    background-color: alpha(@surface, 0.30);
+    background-color: alpha(@surface, 0.55);
     background-image: linear-gradient(145deg, alpha(@color15, 0.18) 0%, alpha(@color15, 0.04) 45%, alpha(@primary, 0.10) 100%);
     border: 1px solid alpha(@color15, 0.22);
     border-radius: 28px;

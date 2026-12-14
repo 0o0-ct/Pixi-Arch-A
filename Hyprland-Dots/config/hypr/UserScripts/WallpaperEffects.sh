@@ -2,6 +2,9 @@
 # /* ---- 💫 https://github.com/0o0-ct/Pixi-Arch-A 💫 ---- */  #
 # Wallpaper Effects using ImageMagick (SUPER SHIFT W)
 
+# Hyprland keybinds run with a PATH that omits ~/.local/bin.
+export PATH="$HOME/.local/bin:$PATH"
+
 # Variables
 terminal=kitty
 wallpaper_current="$HOME/.config/hypr/wallpaper_effects/.wallpaper_current"

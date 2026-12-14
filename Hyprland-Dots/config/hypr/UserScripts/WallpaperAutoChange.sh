@@ -7,6 +7,9 @@
 #
 # NOTE: this script uses bash (not POSIX shell) for the RANDOM variable
 
+# Hyprland keybinds/exec-once run with a PATH that omits ~/.local/bin.
+export PATH="$HOME/.local/bin:$PATH"
+
 focused_monitor=$(hyprctl monitors | awk '/^Monitor/{name=$2} /focused: yes/{print name}')
 
 if [[ $# -lt 1 ]] || [[ ! -d $1   ]]; then

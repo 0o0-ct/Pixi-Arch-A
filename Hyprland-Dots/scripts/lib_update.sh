@@ -42,13 +42,46 @@ run_repo_update() {
   git checkout -B main 2>&1 | tee -a "$log_file" || true
   git switch main 2>&1 | tee -a "$log_file" || true
 
+  local stash_created=0
+  if [ -n "$(git status --porcelain)" ]; then
+    local stash_message="local changes before update $(date +%Y%m%d-%H%M%S)"
+    echo "${NOTE} Guardando cambios locales antes de actualizar..." | tee -a "$log_file"
+    if ! git stash push --include-untracked -m "$stash_message" 2>&1 | tee -a "$log_file"; then
+      echo "${ERROR} No se pudieron guardar los cambios locales. Actualización cancelada." | tee -a "$log_file"
+      return 1
+    fi
+    stash_created=1
+  fi
+
+  local ahead_count
+  ahead_count=$(git rev-list --count "origin/main..HEAD" 2>/dev/null || echo 0)
+  if [ "${ahead_count:-0}" -gt 0 ]; then
+    local backup_branch="backup/pre-update-$(date +%Y%m%d-%H%M%S)"
+    if git branch "$backup_branch" HEAD >/dev/null 2>&1; then
+      echo "${WARN} Commits locales preservados en la rama: $backup_branch" | tee -a "$log_file"
+    fi
+  fi
+
   echo "${INFO} Descargando los últimos cambios desde origin/main..." | tee -a "$log_file"
   if git fetch origin main 2>&1 | tee -a "$log_file" && git reset --hard origin/main 2>&1 | tee -a "$log_file"; then
     pull_status=0
     echo "${OK} Repositorio actualizado correctamente." | tee -a "$log_file"
+    if [ "$stash_created" -eq 1 ]; then
+      git stash pop 2>&1 | tee -a "$log_file"
+      local pop_status=${PIPESTATUS[0]}
+      if [ "$pop_status" -eq 0 ]; then
+        echo "${OK} Cambios locales restaurados." | tee -a "$log_file"
+      else
+        pull_status=1
+        echo "${ERROR} Conflictos al restaurar los cambios locales; siguen en 'git stash list'." | tee -a "$log_file"
+      fi
+    fi
   else
     pull_status=$?
     echo "${ERROR} Error al actualizar (código de salida $pull_status)." | tee -a "$log_file"
+    if [ "$stash_created" -eq 1 ]; then
+      git stash pop 2>&1 | tee -a "$log_file" || true
+    fi
   fi
 
   local head_after

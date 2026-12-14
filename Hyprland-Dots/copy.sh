@@ -634,6 +634,8 @@ mkdir -p "$HOME/.local/bin"
 if [ -f "$PARENT_DIR/files/glass-bt" ]; then
   chmod +x "$PARENT_DIR/files/glass-bt"
   cp -f "$PARENT_DIR/files/glass-bt" "$HOME/.local/bin/glass-bt"
+elif [ -f "$PARENT_DIR/packages/target/release/glass-bt" ]; then
+  install -m 755 "$PARENT_DIR/packages/target/release/glass-bt" "$HOME/.local/bin/glass-bt"
 elif [ -f "$PARENT_DIR/packages/glass-bt/target/release/glass-bt" ]; then
   install -m 755 "$PARENT_DIR/packages/glass-bt/target/release/glass-bt" "$HOME/.local/bin/glass-bt"
 fi
@@ -680,20 +682,11 @@ Categories=Settings;Network;
 Keywords=network;wifi;ethernet;vpn;red;glass;
 DESK
 
-# ── Autostart de daemons glass (abren al instante con SIGUSR1) ──
+# ── Autostart de daemons glass ──
 mkdir -p "$HOME/.config/autostart"
-cat << 'DESK' > "$HOME/.config/autostart/glass-bt.desktop"
-[Desktop Entry]
-Type=Application
-Name=Glass Bluetooth Daemon
-Comment=Precarga glass-bt oculto para apertura instantánea
-Exec=glass-bt --hidden
-Terminal=false
-Type=Application
-X-GNOME-Autostart-enabled=true
-Categories=Settings;HardwareSettings;
-Keywords=bluetooth;glass;daemon;
-DESK
+# glass-bt se abre solo manualmente (keybind/lanzador), nunca al iniciar sesión.
+# Limpia autoarranques antiguos de instalaciones previas.
+rm -f "$HOME/.config/autostart/glass-bt.desktop"
 cat << 'DESK' > "$HOME/.config/autostart/glass-net.desktop"
 [Desktop Entry]
 Type=Application

@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 # /* ---- 💫 https://github.com/0o0-ct/Pixi-Arch-A 💫 ---- */  ##
 #
+# Hyprland keybinds run with a PATH that omits ~/.local/bin.
+export PATH="$HOME/.local/bin:$PATH"
+#
 # ThemeProfileRestore.sh -- devuelve el escritorio a un perfil guardado.
 # Es idempotente (ejecutarlo dos veces deja el mismo resultado) y no necesita
 # cerrar sesión.

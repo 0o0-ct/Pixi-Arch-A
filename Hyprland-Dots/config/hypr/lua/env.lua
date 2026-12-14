@@ -7,6 +7,14 @@ local configDir = home .. "/.config/hypr"
 local scriptsDir = configDir .. "/scripts"
 local userScripts = configDir .. "/UserScripts"
 
+-- Herramientas de usuario (swww/awww shim, wallust, etc.) disponibles para
+-- todos los keybinds y procesos lanzados por Hyprland.
+local localBin = home .. "/.local/bin"
+local currentPath = os.getenv("PATH") or "/usr/local/bin:/usr/bin:/bin"
+if not currentPath:find(localBin, 1, true) then
+    hl.env("PATH", localBin .. ":" .. currentPath)
+end
+
 -- Paths y configuración
 hl.env("XDG_CONFIG_HOME", home .. "/.config")
 hl.env("HYPR_CONFIG_DIR", configDir)

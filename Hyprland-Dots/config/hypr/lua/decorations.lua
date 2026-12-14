@@ -22,10 +22,10 @@ hl.config({
             color_inactive = "rgba(00000010)",
         },
 
-        -- Desenfoque (Blur) optimizado para bajo consumo
+        -- Desenfoque global moderado: un poco más visible, sin reducir opacidad.
         blur = {
             enabled = true,
-            size = 3,
+            size = 4,
             passes = 1,
             noise = 0.012,
             contrast = 0.85,

@@ -2,6 +2,9 @@
 # /* ---- 💫 https://github.com/0o0-ct/Pixi-Arch-A 💫 ---- */  ##
 # Game Mode. Turning off all animations (Hyprland 0.57+ Lua)
 
+# Hyprland keybinds run with a PATH that omits ~/.local/bin.
+export PATH="$HOME/.local/bin:$PATH"
+
 notif="$HOME/.config/swaync/images/ja.png"
 SCRIPTSDIR="$HOME/.config/hypr/scripts"
 

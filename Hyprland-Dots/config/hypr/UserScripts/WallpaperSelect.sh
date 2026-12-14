@@ -2,6 +2,10 @@
 # /* ---- 💫 https://github.com/0o0-ct/Pixi-Arch-A 💫 ---- */
 # This script for selecting wallpapers (SUPER W)
 
+# Hyprland keybinds run with a PATH that omits ~/.local/bin, where the
+# swww/awww shim and other user tools live. Make sure they are found.
+export PATH="$HOME/.local/bin:$PATH"
+
 # WALLPAPERS PATH
 terminal=kitty
 PICTURES_DIR="$(xdg-user-dir PICTURES 2>/dev/null || echo "$HOME/Pictures")"
@@ -174,6 +178,11 @@ apply_image_wallpaper() {
   if ! pgrep -x "swww-daemon" >/dev/null && ! pgrep -x "awww-daemon" >/dev/null; then
     echo "Starting wallpaper daemon..."
     (awww-daemon || swww-daemon) &
+    # Wait for the daemon to accept commands before applying the image
+    for _ in $(seq 1 20); do
+      swww query >/dev/null 2>&1 && break
+      sleep 0.1
+    done
   fi
 
   # Apply wallpaper to all monitors/outputs

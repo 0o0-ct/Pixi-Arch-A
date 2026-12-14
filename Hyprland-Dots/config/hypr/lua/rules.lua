@@ -68,7 +68,9 @@ hl.window_rule({ match = { class = "xwayland" }, float = false })
 
 -- Ahorro GPU: sin blur en ventanas (criterio de end-4 + wiki oficial).
 -- Los layer surfaces (barra, dock, paneles) conservan su blur.
-hl.window_rule({ match = { class = ".*" }, no_blur = true })
+-- Excepción: los paneles de cristal (glass-bt/glass-net/glass-audio) sí
+-- llevan blur, por eso el patrón global los excluye con negative lookahead.
+hl.window_rule({ match = { class = "^(?!com\\.pixi\\.glassbt$)(?!glass-bt$)(?!com\\.pixi\\.glassaudio$)(?!com\\.pixi\\.glassnet$)(?!glass-net$).*$" }, no_blur = true })
 
 -- ── glass-audio: cristal translúcido (Hyprland 0.57+) ──────────────────────
 -- La API Lua expone `no_blur` (no `blur`): false revierte la regla global de
@@ -76,6 +78,10 @@ hl.window_rule({ match = { class = ".*" }, no_blur = true })
 -- El CSS de la app usa fondos con alpha; el desenfoque lo aplica el compositor.
 -- La sombra la pinta Hyprland (no_shadow aquí solo quita la de GTK/CSD).
 hl.window_rule({ match = { class = "com.pixi.glassaudio" }, no_blur = false, rounding = 32, border_size = 0 })
+
+-- ── glass-bt: cristal esmerilado (mismo blur que las barras) ───────────────
+hl.window_rule({ match = { class = "com.pixi.glassbt" }, no_blur = false, border_size = 0, no_shadow = true })
+hl.window_rule({ match = { class = "glass-bt" }, no_blur = false, border_size = 0, no_shadow = true })
 
 -- Ventanas fijadas (pin=1): borde con el rol "primary" de Material 3,
 -- extraído del fondo de pantalla por pixi_colors.py (estilo end-4).

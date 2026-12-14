@@ -2,6 +2,9 @@
 # /* ---- 💫 https://github.com/0o0-ct/Pixi-Arch-A 💫 ---- */  ##
 # Script for Random Wallpaper ( CTRL ALT W)
 
+# Hyprland keybinds run with a PATH that omits ~/.local/bin.
+export PATH="$HOME/.local/bin:$PATH"
+
 PICTURES_DIR="$(xdg-user-dir PICTURES 2>/dev/null || echo "$HOME/Pictures")"
 wallDIR="$PICTURES_DIR/wallpapers"
 SCRIPTSDIR="$HOME/.config/hypr/scripts"
