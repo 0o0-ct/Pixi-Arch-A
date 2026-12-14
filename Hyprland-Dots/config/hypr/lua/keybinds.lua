@@ -8,7 +8,7 @@ local scriptsDir = home .. "/.config/hypr/scripts"
 local userScripts = home .. "/.config/hypr/UserScripts"
 
 local terminal = scriptsDir .. "/KittyRotate.sh"
-local fileManager = "nautilus"
+local fileManager = "nautilus --new-window"
 
 -- -------------------------------------------------------------------------
 -- Helpers para binding
@@ -31,7 +31,7 @@ end
 bind("SUPER + Return", exec(terminal), { description = "abrir terminal" })
 bind("SUPER + D", exec("pkill rofi || true && rofi -show drun"), { description = "lanzador de aplicaciones" })
 bind("SUPER + B", exec('xdg-open "https://"'), { description = "abrir navegador predeterminado" })
-bind("SUPER + E", exec(fileManager), { description = "administrador de archivos" })
+bind("SUPER + E", exec(fileManager), { description = "abrir gestor de archivos (ventana nueva cada vez)" })
 bind("SUPER + A", exec(scriptsDir .. "/OverviewToggle.sh"), { description = "vista general del escritorio" })
 bind("SUPER + SHIFT + Return", exec(scriptsDir .. "/Dropterminal.sh " .. terminal), { description = "terminal desplegable" })
 
