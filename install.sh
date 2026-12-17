@@ -612,7 +612,11 @@ for option in "${options[@]}"; do
             ;;
         dots)
             echo "${INFO} Instalando las configuraciones y dotfiles de ${SKY_BLUE}Pixi-Arch-A...${RESET}" | tee -a "$LOG"
-            execute_script "dotfiles-main.sh"
+            if execute_script "pixi-settings.sh"; then
+                execute_script "dotfiles-main.sh"
+            else
+                echo "${WARN} No se copiaron los dotfiles: no se pudo instalar pixi-settings y el atajo SUPER + I quedaría sin destino." | tee -a "$LOG"
+            fi
             ;;
         *)
             echo "Opción desconocida: $option" | tee -a "$LOG"
