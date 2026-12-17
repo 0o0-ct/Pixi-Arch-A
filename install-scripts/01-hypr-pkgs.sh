@@ -73,6 +73,7 @@ hypr_package=(
 hypr_package_essential=(
   brightnessctl 
   gtk4
+  libadwaita
   libpulse
   power-profiles-daemon
   rust
