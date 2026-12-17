@@ -111,6 +111,8 @@ El instalador te guiará paso a paso: selección de paquetes, configuración de 
 
 También instala las dependencias de compilación y compila `glass-audio` automáticamente en `~/.local/bin/glass-audio`. Si vuelves a ejecutar `install.sh` para actualizar el sistema, recompilará el mezclador con la versión más reciente del proyecto. Si la compilación falla, el instalador principal continúa y conserva cualquier binario anterior; el motivo queda en `Install-Logs/`.
 
+Al seleccionar la instalación de los dotfiles, el instalador también compila el Gestor de Ajustes y lo instala en `~/.local/bin/pixi-settings`. El atajo `SUPER + I` abre ese gestor; si la compilación no funciona, el instalador evita copiar una configuración que dejaría el atajo apuntando a una aplicación ausente.
+
 ---
 
 ### Método 2: Actualizar una instalación existente
