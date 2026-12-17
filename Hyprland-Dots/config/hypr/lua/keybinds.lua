@@ -9,6 +9,7 @@ local userScripts = home .. "/.config/hypr/UserScripts"
 
 local terminal = scriptsDir .. "/KittyRotate.sh"
 local fileManager = "nautilus --new-window"
+local settingsManager = home .. "/.local/bin/pixi-settings"
 
 -- -------------------------------------------------------------------------
 -- Helpers para binding
@@ -32,6 +33,7 @@ bind("SUPER + Return", exec(terminal), { description = "abrir terminal" })
 bind("SUPER + D", exec("pkill rofi || true && rofi -show drun"), { description = "lanzador de aplicaciones" })
 bind("SUPER + B", exec('xdg-open "https://"'), { description = "abrir navegador predeterminado" })
 bind("SUPER + E", exec(fileManager), { description = "abrir gestor de archivos (ventana nueva cada vez)" })
+bind("SUPER + I", exec(settingsManager), { description = "abrir gestor de ajustes" })
 bind("SUPER + A", exec(scriptsDir .. "/OverviewToggle.sh"), { description = "vista general del escritorio" })
 bind("SUPER + SHIFT + Return", exec(scriptsDir .. "/Dropterminal.sh " .. terminal), { description = "terminal desplegable" })
 
@@ -178,7 +180,6 @@ bind("SUPER + CTRL + H", hl.dsp.window.move({ out_of_group = true }), { descript
 -- 6. DISPOSICIÓN MASTER / DWINDLE
 -- =========================================================================
 bind("SUPER + CTRL + M", hl.dsp.layout("removemaster"), { description = "eliminar maestro" })
-bind("SUPER + I", hl.dsp.layout("addmaster"), { description = "agregar maestro" })
 bind("SUPER + CTRL + Return", hl.dsp.layout("swapwithmaster"), { description = "intercambiar con maestro" })
 bind("SUPER + SHIFT + I", hl.dsp.layout("togglesplit"), { description = "alternar division dwindle" })
 bind("SUPER + M", hl.dsp.layout("splitratio 0.3"), { description = "establecer proporcion de division a 0.3" })
