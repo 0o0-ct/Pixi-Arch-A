@@ -26,3 +26,9 @@ rendimiento.txt
 
 # Artifacts de sesión del agente ZCode (no subir)
 .zcode/
+
+# Gestor de Ajustes compilado localmente
+settings-manager/target/
+build_err.txt
+session-*.md
+auto-upload.log
